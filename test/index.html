@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Sprawdź Zeusa na Windowsie</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef3f9;color:#152945;font:17px/1.5 system-ui,sans-serif}
+main{margin:clamp(14px,5vh,56px) auto;padding:0 14px;max-width:760px}
+header{display:flex;align-items:center;gap:10px;color:#314668;font-size:14px;letter-spacing:1px;font-weight:700}
+svg{background:#152945;width:36px;height:36px;border-radius:10px}
+article,details{background:white;padding:clamp(16px,4vw,28px);border:1px solid #dbe3f0;border-radius:18px;margin:14px 0}
+details{padding-block:18px}
+h1{font-size:clamp(25px,5vw,32px);line-height:1.2;letter-spacing:-.7px;margin:0 0 10px}
+p{margin:10px 0;color:#3a506e}
+ol{padding-left:24px}li{padding-left:4px;margin:9px 0}li::marker{color:#1856b1;font-weight:700}
+button,.choose{display:inline-block;border:none;border-radius:10px;background:#1856b1;color:white;padding:12px 18px;font:inherit;font-weight:600;cursor:pointer}
+button:hover,.choose:hover{background:#103e86}
+summary{font-weight:650;cursor:pointer}
+kbd,code,output{font:15px/1.5 Consolas,monospace;overflow-wrap:anywhere}
+kbd{font-size:14px;border-radius:5px;background:#e8eef7;padding:2px 5px;color:#143563}
+pre,output:not(:empty){display:block;margin:8px 0 0;background:#f2f6fc;border-radius:9px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+pre{max-height:108px;overflow:auto}
+pre:focus{max-height:65vh}
+#status{display:inline-block;font-size:15px;color:#105b4a;margin:6px 0}
+label{display:block;font-size:14px;margin-top:12px;color:#3a506e}
+input{width:100%;font:inherit}
+input::file-selector-button{cursor:pointer;padding:10px;border:1px solid #b7c8df;background:white;color:#1856b1;border-radius:10px;font-weight:600}
+#path{display:inline-block;padding:8px 0;margin-right:10px}
+#copyPath{font-size:15px;padding:8px 12px}
+</style>
+<main>
+<header><svg viewBox="0 0 36 36" aria-hidden="true"><path fill="#ffcd48" d="M21 4 8 21h9l-3 11 14-18h-9z"/></svg> ZEUS &nbsp; / &nbsp; WINDOWS</header>
+<article>
+<h1>Sprawdź Zeusa na tym komputerze</h1>
+<p>Test sprawdzi wersję, procesy, zadania i blokady Windowsa. Niczego nie instaluje, nie zmienia ustawień i nie wysyła wyników.</p>
+<ol>
+<li>Na koncie dziecka otwórz z menu Start <strong>Windows PowerShell</strong> bez uprawnień administratora.</li>
+<li>Skopiuj poniższe polecenie. W oknie PowerShell wklej je za pomocą <kbd>Ctrl</kbd> + <kbd>V</kbd> i naciśnij <kbd>Enter</kbd>.</li>
+<li>Zrób zdjęcie samego wyniku od <b>ZEUS / WINDOWS</b> do <b>KONIEC</b>. Pomiń ścieżkę z nazwą konta.</li>
+</ol>
+<button type="button" id="copy">Kopiuj polecenie</button> <span id="status" role="status"></span>
+<label for="command">Treść polecenia · kliknij w tekst, żeby rozwinąć</label>
+<pre tabindex="0"><code id="command">&amp; { &#x27;--- ZEUS / WINDOWS ---&#x27;; $dir = Join-Path $env:APPDATA &#x27;Zeus&#x27;; try { $v = Get-Content -LiteralPath &quot;$dir\version&quot; -TotalCount 1 -ErrorAction Stop; if ($v -match &#x27;^v?\d+\.\d+\.\d+$&#x27;) { &quot;Wersja $v&quot; } else { &#x27;Wersja ?&#x27; } } catch { &#x27;Wersja ?&#x27; }; foreach ($p in &#x27;Zeus&#x27;,&#x27;rwrts&#x27;) { $file = Test-Path -LiteralPath &quot;$env:APPDATA\$p\$p.exe&quot; -PathType Leaf -ErrorAction SilentlyContinue; $running = @(Get-Process -Name $p -ErrorAction SilentlyContinue).Count; &quot;$p.exe  plik=$file  procesy=$running&quot; }; &#x27;Zadanie / stan / ostatni kod&#x27;; foreach ($n in &#x27;ZeusDaemon&#x27;,&#x27;rwrts&#x27;,&#x27;ZeusUpdate&#x27;) { try { $t = Get-ScheduledTask -TaskName $n -TaskPath &#x27;\&#x27; -ErrorAction Stop; $code = (Get-ScheduledTaskInfo -TaskName $n -TaskPath &#x27;\&#x27; -ErrorAction Stop).LastTaskResult; &quot;$n $($t.State) $code&quot; } catch { if ($_.FullyQualifiedErrorId -like &#x27;*NotFound*&#x27;) { &quot;$n brak&quot; } else { &quot;$n brak odczytu&quot; } } }; &#x27;Kontrola aplikacji / ostatnie 500 blokad z 7 dni&#x27;; try { $events = Get-WinEvent -FilterHashtable @{LogName=&#x27;Microsoft-Windows-CodeIntegrity/Operational&#x27;;Id=3077;StartTime=(Get-Date).AddDays(-7)} -MaxEvents 500 -ErrorAction Stop; $count = 0; foreach ($event in $events) { foreach ($field in $event.Properties) { if ([string]$field.Value -match &#x27;(?:^|[\\/])((?:zeus|rwrts)\.exe)$&#x27;) { $name = $Matches[1]; &quot;3077 $name $(Get-Date $event.TimeCreated -Format &#x27;yyyy-MM-dd HH:mm&#x27;)&quot;; $count++; break } }; if ($count -ge 3) { break } }; if (!$count) { &#x27;3077 brak dopasowan&#x27; } } catch { if ($_.FullyQualifiedErrorId -like &#x27;NoMatchingEventsFound*&#x27;) { &#x27;3077 brak wpisow&#x27; } else { &#x27;3077 brak odczytu&#x27; } }; &#x27;--- KONIEC ---&#x27; }</code></pre>
+</article>
+<details>
+<summary>Test bez PowerShella z pliku dziennika</summary>
+<p>Jeśli Windows odmawia wykonania polecenia, pozostaw zabezpieczenia włączone. Tutaj sprawdzisz ostatnie wpisy Zeusa bez odczytu zadań i dziennika systemowego.</p>
+<code id="path">%APPDATA%\Zeus\daemon.log</code><button type="button" id="copyPath">Kopiuj ścieżkę</button>
+<p>Wybierz plik, wklej ścieżkę w polu „Nazwa pliku” i kliknij „Otwórz”. Przeglądarka odczyta lokalnie do 2 MB z końca dziennika.</p>
+<input id="file" type="file" aria-label="Wybierz daemon.log">
+<output id="report" aria-live="polite"></output>
+</details>
+</main>
+<script id="summary">
+function summarize(text) {
+  let latest, blocked, version, failed;
+  for (const line of text.split(/\r?\n/)) {
+    const time = line.match(/^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)/);
+    if (time) latest = time[1];
+    const start = line.match(/Zeus daemon v{0,2}(\d+\.\d+\.\d+) starting/);
+    if (start) version = start[1];
+    if (/\[WinError 4551\]|Display launch blocked \(OS code 4551\)/.test(line))
+      blocked = latest || "czas nieznany";
+    if (/Display launch failed \(OS code \d+\)/.test(line))
+      failed = latest || "czas nieznany";
+  }
+  if (!latest && !blocked && !failed) return "Brak rozpoznanych wpisów. Sprawdź, czy to plik daemon.log.";
+  return [version && "Ostatni start w dzienniku · v" + version,
+    latest && "Ostatni wpis · " + latest,
+    blocked ? "Ostatni błąd 4551 · " + blocked : "Brak błędu 4551 w tym fragmencie. Przyczyna pozostaje nieznana.",
+    failed && "Inny błąd uruchomienia blokady · " + failed
+  ].filter(Boolean).join("\n");
+}
+</script>
+<script>
+const get = id => document.getElementById(id);
+async function copy(id, target, message) {
+  const node = get(id);
+  try {
+    await navigator.clipboard.writeText(node.textContent);
+    get(target).textContent = message;
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    const selection = getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    get(target).textContent = "Naciśnij Ctrl + C, aby skopiować zaznaczony tekst.";
+  }
+}
+get("copy").onclick = () => copy("command","status","Skopiowano. Wklej w PowerShell.");
+get("copyPath").onclick = () => copy("path","report","Skopiowano ścieżkę. Teraz wybierz plik.");
+get("file").onchange = async function() {
+  const file = this.files[0];
+  const report = get("report");
+  report.textContent = "";
+  if (!file) return;
+  if (file.name.toLowerCase() !== "daemon.log") {
+    report.textContent = "Wybierz plik daemon.log.";
+    return;
+  }
+  try {
+    const text = await file.slice(-2 * 1024 * 1024).text();
+    if (this.files[0] === file) report.textContent = summarize(text);
+  } catch {
+    if (this.files[0] === file) report.textContent = "Nie udało się odczytać dziennika.";
+  }
+};
+</script>
+</html>
